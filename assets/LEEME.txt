@@ -1,0 +1,17 @@
+TEXTURAS
+========
+- Formato: PNG, de preferencia 64x64 (o 128x128). Usar tamanos potencia de 2 (32, 64, 128, 256).
+- Una textura de pared se estira una vez por celda (4 x 4 unidades por defecto).
+- Nombres automaticos (no hace falta tocar el .map):
+      wall_1.png ... wall_16.png   texturas de pared con ese id
+      floor.png / ceiling.png      piso y techo
+  Si falta el archivo de un id usado, se usa un tablero de color de relleno.
+- Para usar otra ruta, en el .map:   tex 3 assets/mi_puerta.png
+- Editas un PNG con tu programa, volves al juego y apretas F6: se recargan sin reiniciar.
+
+Ejemplo de este pack:  1 ladrillo, 2 piedra, 3 puerta cerrada, 4 puerta abierta,
+5 pared falsa (traspasable), 6 y 7 boton apagado / encendido.
+(Las propiedades de cada id estan en maps/example.map con lineas "prop".)
+
+Limitacion actual: los pixeles transparentes del PNG todavia no se descartan
+(se dibujan como si fueran opacos para la profundidad).

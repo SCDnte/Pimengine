@@ -1,0 +1,88 @@
+# Makefile.wii -- Tsukimis Basics para Nintendo Wii (backend platform_wii.c)
+#
+#   make -f Makefile.wii            genera tsukimis_basics.dol
+#   make -f Makefile.wii dist       arma dist/apps/tsukimis_basics/ lista para
+#                                   copiar a la raiz de la SD (boot.dol + assets
+#                                   + maps + meta.xml)
+#   make -f Makefile.wii run        envia el .dol por red con wiiload
+#                                   (export WIILOAD=tcp:IP_DE_TU_WII)
+#   make -f Makefile.wii clean
+#
+# Requiere devkitPro con devkitPPC y libogc (pacman -S wii-dev).
+# Variables de entorno: DEVKITPRO y DEVKITPPC (las define el instalador).
+#
+# Las texturas se leen de la SD en tiempo de ejecucion (ver platform_wii.c),
+# asi que la carpeta assets/ tiene que viajar junto al .dol:
+#     sd:/apps/tsukimis_basics/boot.dol
+#     sd:/apps/tsukimis_basics/assets/*.png
+#     sd:/apps/tsukimis_basics/maps/*.map
+
+ifeq ($(strip $(DEVKITPRO)),)
+$(error Define DEVKITPRO (p. ej. export DEVKITPRO=/opt/devkitpro))
+endif
+ifeq ($(strip $(DEVKITPPC)),)
+$(error Define DEVKITPPC (p. ej. export DEVKITPPC=$$DEVKITPRO/devkitPPC))
+endif
+
+export PATH := $(DEVKITPPC)/bin:$(DEVKITPRO)/tools/bin:$(PATH)
+
+APPNAME := tsukimis_basics
+TARGET  := tsukimis_basics
+BUILD   := build/wii
+
+# Codigo portable + backend Wii. (platform_raylib.c NO se compila aqui.)
+SRC := main.c game.c objects.c map.c collision.c editor.c \
+       platform_common.c platform_wii.c
+OBJ := $(SRC:%.c=$(BUILD)/%.o)
+DEP := $(OBJ:.o=.d)
+
+PREFIX  := powerpc-eabi-
+CC      := $(PREFIX)gcc
+ELF2DOL ?= elf2dol
+
+LIBOGC_INC := $(DEVKITPRO)/libogc/include
+LIBOGC_LIB := $(DEVKITPRO)/libogc/lib/wii
+
+MACHDEP := -DGEKKO -mrvl -mcpu=750 -meabi -mhard-float
+CFLAGS  := -g -O2 -Wall -std=gnu99 $(MACHDEP) -MMD -MP -I$(LIBOGC_INC)
+LDFLAGS := -g $(MACHDEP) -Wl,-Map,$(BUILD)/$(TARGET).map -L$(LIBOGC_LIB)
+LIBS    := -lwiiuse -lbte -lfat -logc -lm
+
+# Carpeta de plan B si el loader no deja el cwd en la carpeta del juego.
+# Debe terminar en '/'.   Ej.: make -f Makefile.wii WII_APP_DIR=sd:/apps/otro/
+WII_APP_DIR ?= sd:/apps/$(APPNAME)/
+CFLAGS  += -DWII_APP_DIR='"$(WII_APP_DIR)"'
+
+# Opciones de platform_wii.c (0/1):  WII_ALPHA_TEST, WII_WIDESCREEN_FIX, WII_DRAW_CURSOR
+# Ej.: make -f Makefile.wii EXTRA="-DWII_ALPHA_TEST=0"
+CFLAGS  += $(EXTRA)
+
+.PHONY: all dist run clean
+
+all: $(TARGET).dol
+
+$(TARGET).dol: $(BUILD)/$(TARGET).elf
+	$(ELF2DOL) $< $@
+
+$(BUILD)/$(TARGET).elf: $(OBJ)
+	$(CC) $(OBJ) $(LDFLAGS) $(LIBS) -o $@
+
+$(BUILD)/%.o: %.c
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) -c $< -o $@
+
+dist: $(TARGET).dol
+	rm -rf dist/apps/$(APPNAME)
+	mkdir -p dist/apps/$(APPNAME)
+	cp $(TARGET).dol dist/apps/$(APPNAME)/boot.dol
+	cp -r assets maps dist/apps/$(APPNAME)/
+	printf '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<app version="1">\n  <name>Schoolhouse Revival</name>\n  <short_description>Baldis basics Clone</short_description>\n</app>\n' > dist/apps/$(APPNAME)/meta.xml
+	@echo "Copia la carpeta dist/apps/$(APPNAME) a sd:/apps/"
+
+run: $(TARGET).dol
+	wiiload $(TARGET).dol
+
+clean:
+	rm -rf build/wii $(TARGET).dol dist
+
+-include $(DEP)

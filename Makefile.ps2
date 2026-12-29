@@ -1,0 +1,19 @@
+EE_BIN  = game.elf
+EE_OBJS = main.o game.o map.o editor.o collision.o \
+          platform_common.o platform_ps2.o objects.o
+
+EE_INCS = -I. \
+          -I$(PS2SDK)/ee/include \
+          -I$(PS2SDK)/common/include \
+          -I$(PS2DEV)/gsKit/include
+
+# Tells platform_common.c to skip the portable file functions,
+# because platform_ps2.c provides its own with device detection.
+EE_CFLAGS += -DPLATFORM_BACKEND_PS2
+
+EE_LDFLAGS = -L$(PS2DEV)/gsKit/lib -L$(PS2SDK)/ee/lib
+EE_LIBS    = -lgskit -ldmakit -lpad -lpatches -lm -lc
+all: $(EE_BIN)
+
+include $(PS2SDK)/samples/Makefile.pref
+include $(PS2SDK)/samples/Makefile.eeglobal

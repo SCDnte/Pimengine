@@ -1,0 +1,49 @@
+# Project: Tsukimis Basics
+# Makefile created by Dev-C++ 5.11
+
+CPP      = g++.exe
+CC       = gcc.exe
+WINDRES  = windres.exe
+OBJ      = collision.o editor.o game.o main.o map.o objects.o platform_common.o platform_raylib.o
+LINKOBJ  = collision.o editor.o game.o main.o map.o objects.o platform_common.o platform_raylib.o
+LIBS     = -L"C:/MinGW/lib" -L"C:/MinGW/i686-w64-mingw32/lib" -static-libgcc -lraylib -lopengl32 -lgdi32 -lwinmm
+INCS     = -I"C:/MinGW/include" -I"C:/MinGW/i686-w64-mingw32/include" -I"C:/MinGW/lib/gcc/i686-w64-mingw32/16.1.0/include"
+CXXINCS  = -I"C:/MinGW/include" -I"C:/MinGW/i686-w64-mingw32/include" -I"C:/MinGW/lib/gcc/i686-w64-mingw32/16.1.0/include"
+BIN      = "Tsukimis Basics.exe"
+CXXFLAGS = $(CXXINCS) 
+CFLAGS   = $(INCS) 
+RM       = rm.exe -f
+
+.PHONY: all all-before all-after clean clean-custom
+
+all: all-before $(BIN) all-after
+
+clean: clean-custom
+	${RM} $(OBJ) $(BIN)
+
+$(BIN): $(OBJ)
+	$(CC) $(LINKOBJ) -o $(BIN) $(LIBS)
+
+collision.o: collision.c
+	$(CC) -c collision.c -o collision.o $(CFLAGS)
+
+editor.o: editor.c
+	$(CC) -c editor.c -o editor.o $(CFLAGS)
+
+game.o: game.c
+	$(CC) -c game.c -o game.o $(CFLAGS)
+
+main.o: main.c
+	$(CC) -c main.c -o main.o $(CFLAGS)
+
+map.o: map.c
+	$(CC) -c map.c -o map.o $(CFLAGS)
+
+objects.o: objects.c
+	$(CC) -c objects.c -o objects.o $(CFLAGS)
+
+platform_common.o: platform_common.c
+	$(CC) -c platform_common.c -o platform_common.o $(CFLAGS)
+
+platform_raylib.o: platform_raylib.c
+	$(CC) -c platform_raylib.c -o platform_raylib.o $(CFLAGS)

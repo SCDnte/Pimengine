@@ -1,0 +1,42 @@
+TSUKIMI_MAP 1
+# Ejemplo hecho a mano. Leyenda del grid: '+' esquina, '.' sin pared, 1-9 / a-g = id de textura.
+# Filas pares = paredes horizontales, filas impares = paredes verticales. Arriba = norte (+y).
+# Las entidades usan coordenadas en unidades de CELDA.
+#
+# Propiedades por textura (valen para todas las paredes con ese id):
+#   prop <id> passable          se puede atravesar
+#   prop <id> usable            se puede usar con E
+#   prop <id> onuse=<otro id>   al usarla se convierte en esa textura
+size 6 4
+cell 4
+height 4
+tex 1 assets/wall_1.png
+tex 2 assets/wall_2.png
+tex 3 assets/wall_3.png
+tex 4 assets/wall_4.png
+tex 5 assets/wall_5.png
+tex 6 assets/wall_6.png
+tex 7 assets/wall_7.png
+# puerta: 3 (cerrada) <-> 4 (abierta, traspasable)
+prop 3 usable onuse=4
+prop 4 passable usable onuse=3
+# pared falsa: se ve como pared pero se atraviesa
+prop 5 passable
+# boton: 6 <-> 7 (solo cambia la textura)
+prop 6 usable onuse=7
+prop 7 usable onuse=6
+floor assets/floor.png
+ceiling assets/ceiling.png
+entity player 0.5 0.5
+entity baldi 5.5 3.5
+grid
++1+6+1+1+1+1+
+1.....2.....1
++.+.+.+.+.+.+
+1.....2.....1
++.+.+5+.+.+.+
+1.....3.....1
++.+.+.+.+.+.+
+1.....2.....1
++1+1+1+1+1+1+
+endgrid

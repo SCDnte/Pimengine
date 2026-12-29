@@ -1,0 +1,45 @@
+# ─── Build artifacts ───────────────────────────────────────────
+*.o
+*.d
+*.a
+*.so
+*.so.*
+*.elf
+*.dol
+*.exe
+*.out
+*.lib
+*.obj
+*.pdb
+
+# ─── Build output directories ──────────────────────────────────
+/build/
+/dist/
+
+# ─── Compiled root binaries ────────────────────────────────────
+/tsukimis_basics
+/tsukimis_basics.dol
+/game.elf
+/Tsukimis Basics.exe
+
+# ─── Distribution packages ─────────────────────────────────────
+*.zip
+
+# ─── Generated / meta files ────────────────────────────────────
+/tree.txt
+
+# ─── Editor / IDE ──────────────────────────────────────────────
+*.swp
+*.swo
+*~
+.vscode/
+.idea/
+*.sublime-*
+
+# ─── OS junk ───────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ─── Misc ──────────────────────────────────────────────────────
+*.log
